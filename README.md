@@ -1,46 +1,41 @@
 # hexlens-cpp
 
-A hex viewer, byte-region annotator, and binary differ for reverse engineering
-and file-format work. The CLI is fully functional today; a Dear ImGui GUI
-frontend is the next milestone.
+A hex viewer, byte-region annotator, C-struct overlay decoder, pattern searcher,
+and binary differ for reverse engineering and file-format analysis. Includes
+both a CLI (`hexlens`) and a Dear ImGui desktop frontend (`hexlens-gui`).
 
-## Features (CLI, working now)
-- `dump` — hex + ASCII view of any byte range in a file
-- `annotate` / `annotations` — tag byte regions with labels, stored in a
-  sidecar `.annotations.jsonl` file next to the binary
-- `diff` — byte-level comparison between two files, offset-by-offset
+## Features
+- `dump` — hex + ASCII view of any byte range (supports decimal and `0x` hex offsets)
+- `annotate` / `annotations` — tag byte regions with properly JSON-escaped labels in `.annotations.jsonl`
+- `overlay` — decode C-like struct layouts (`--spec` or presets: `elf64_ehdr`, `pe_dos_hdr`, `ipv4_hdr`, `pcap_hdr`) in little- or big-endian
+- `search` — find hex byte patterns or ASCII substrings across a binary
+- `diff` — byte-level comparison between two files
+- **Dear ImGui GUI (`hexlens-gui`)**: virtualized hex grid, click-to-annotate, live struct overlay panel, and side-by-side diff view
 
 ## Build
 ```bash
 cmake -S . -B build
 cmake --build build
-./build/hexlens dump somefile.bin
+ctest --test-dir build --output-on-failure
 ```
 
-### GUI build (in progress)
+### Build with Dear ImGui GUI
+Requires `libglfw3-dev` and OpenGL (`libgl-dev`).
 ```bash
 cmake -S . -B build -DBUILD_GUI=ON
+cmake --build build
+./build/hexlens-gui fileA.bin fileB.bin
 ```
-This fetches [Dear ImGui](https://github.com/ocornut/imgui) via CMake
-`FetchContent` so the GUI target has a base to build from. The GUI window
-itself (hex grid, click-to-annotate, side-by-side diff view) is not
-implemented yet — see the `TODO` in `CMakeLists.txt`.
 
 ## Usage
 ```bash
-hexlens dump <file> [--start N] [--length N]
-hexlens annotate <file> --start N --length N --label "text"
+hexlens dump <file> [--start 0x0] [--length 256]
+hexlens annotate <file> --start 0x0 --length 4 --label "ELF magic"
 hexlens annotations <file>
+hexlens overlay <file> --start 0x0 --preset elf64_ehdr
+hexlens search <file> --hex "7f 45 4c 46"
 hexlens diff <fileA> <fileB>
 ```
 
-## Roadmap
-- [ ] Dear ImGui hex-grid view with click-to-select annotation
-- [ ] Struct overlay definitions (apply a C struct layout to a byte region)
-- [ ] Side-by-side diff view with synced scrolling
-
 ## License
-MIT (suggested — add a LICENSE file before publishing).
-# hexlens-cpp
-# hexlens-cpp
-# hexlens-cpp
+MIT — see [LICENSE](LICENSE).

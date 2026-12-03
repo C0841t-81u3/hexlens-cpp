@@ -7,16 +7,21 @@ if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Release)
 endif()
 
-# --- Working CLI target -----------------------------------------------------
+add_library(hexlens_core STATIC src/core.cpp)
+target_include_directories(hexlens_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_compile_options(hexlens_core PRIVATE -Wall -Wextra)
+
 add_executable(hexlens src/main.cpp)
 target_compile_options(hexlens PRIVATE -Wall -Wextra)
+target_link_libraries(hexlens PRIVATE hexlens_core)
 
-# --- GUI frontend (Dear ImGui) — not yet implemented ------------------------
-# Build with: cmake -DBUILD_GUI=ON ..
-# This pulls in Dear ImGui so the GUI target has somewhere to grow from; the
-# CLI above is fully functional on its own and does not need this.
-option(BUILD_GUI "Fetch Dear ImGui and prepare the GUI frontend target" OFF)
+enable_testing()
+add_executable(hexlens_tests tests/test_hexlens.cpp)
+target_compile_options(hexlens_tests PRIVATE -Wall -Wextra)
+target_link_libraries(hexlens_tests PRIVATE hexlens_core)
+add_test(NAME hexlens_tests COMMAND hexlens_tests)
 
+option(BUILD_GUI "Build the Dear ImGui GUI frontend (hexlens-gui)" OFF)
 if(BUILD_GUI)
     include(FetchContent)
     FetchContent_Declare(
@@ -26,13 +31,22 @@ if(BUILD_GUI)
     )
     FetchContent_MakeAvailable(imgui)
 
-    find_package(glfw3 QUIET)
-    if(NOT glfw3_FOUND)
-        message(WARNING "glfw3 not found — install libglfw3-dev to build the GUI target. "
-                         "Dear ImGui sources were still fetched to ${imgui_SOURCE_DIR}.")
-    endif()
+    find_package(glfw3 REQUIRED)
+    find_package(OpenGL REQUIRED)
 
-    message(STATUS "Dear ImGui fetched at ${imgui_SOURCE_DIR}.")
-    message(STATUS "TODO: add an hexlens-gui target (src/gui_main.cpp) backed by GLFW + OpenGL3,")
-    message(STATUS "      reusing the hex-dump/annotation/diff logic in src/main.cpp as a library.")
+    add_executable(hexlens-gui
+        src/gui_main.cpp
+        ${imgui_SOURCE_DIR}/imgui.cpp
+        ${imgui_SOURCE_DIR}/imgui_draw.cpp
+        ${imgui_SOURCE_DIR}/imgui_tables.cpp
+        ${imgui_SOURCE_DIR}/imgui_widgets.cpp
+        ${imgui_SOURCE_DIR}/backends/imgui_impl_glfw.cpp
+        ${imgui_SOURCE_DIR}/backends/imgui_impl_opengl3.cpp
+    )
+    target_include_directories(hexlens-gui PRIVATE
+        ${imgui_SOURCE_DIR}
+        ${imgui_SOURCE_DIR}/backends
+    )
+    target_compile_options(hexlens-gui PRIVATE -Wall -Wextra)
+    target_link_libraries(hexlens-gui PRIVATE hexlens_core glfw OpenGL::GL)
 endif()

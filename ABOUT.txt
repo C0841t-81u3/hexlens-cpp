@@ -1,0 +1,5 @@
+GitHub "About" description:
+CLI hex viewer, byte-region annotator, and binary differ for reverse engineering — Dear ImGui GUI in progress.
+
+GitHub "Topics" (tags):
+cpp, cplusplus, hex-editor, reverse-engineering, binary-analysis, cli-tool, dear-imgui, low-level-programming

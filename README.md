@@ -42,3 +42,5 @@ hexlens diff <fileA> <fileB>
 ## License
 MIT (suggested — add a LICENSE file before publishing).
 # hexlens-cpp
+# hexlens-cpp
+# hexlens-cpp
